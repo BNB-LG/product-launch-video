@@ -6,13 +6,13 @@ Turn a product brief, screenshots or footage into a short launch film. Show the 
 
 [![LeapLark MCP concept film. A budget prompt leads to a model comparison, an approval click and a red glass ring turning into a motion poster.](docs/demo.webp)](https://raw.githubusercontent.com/BNB-LG/product-launch-video/main/docs/leaplark-mcp.mp4)
 
-**[Watch the 28-second original with sound](https://raw.githubusercontent.com/BNB-LG/product-launch-video/main/docs/leaplark-mcp.mp4)**　·　[中文分镜](docs/storyboard.zh-CN.png)　·　[中文字幕](docs/leaplark-mcp.zh-CN.vtt)　·　[Frame cues](docs/cues.csv)
+**[Watch the 28-second original with sound](https://raw.githubusercontent.com/BNB-LG/product-launch-video/main/docs/leaplark-mcp.mp4)**　·　[中文字幕版 MP4](https://github.com/BNB-LG/product-launch-video/releases/download/v1.0.0/LeapLark-MCP-Concept.zh-CN.mp4)　·　[中文分镜](docs/storyboard.zh-CN.png)　·　[Frame cues](docs/cues.csv)
 
-**LeapLark MCP is a concept film.** The interface, models, timings and dollar amounts in the film are illustrative. No transaction took place. The film does not announce a live MCP integration. The original has English screen text. The Chinese captions and board are separate.
+**LeapLark MCP is a concept film.** The interface, models, timings and dollar amounts in the film are illustrative. No transaction took place. The film does not announce a live MCP integration. The original has English screen text. The subtitled download preserves the original picture and sound. Select Chinese in your player if captions are off.
 
 ## Try it in three steps
 
-**1. Install once.** From your project directory, use the [Skills CLI](https://skills.sh/docs/cli) or [copy the folder](docs/install.md).
+**1. Install once.** From your project directory, use the [Skills CLI](https://skills.sh/docs/cli), [download the ZIP](https://github.com/BNB-LG/product-launch-video/releases/download/v1.0.0/Product-Launch-Video-Skill-1.0.0.zip) or [copy the folder](docs/install.md).
 
 ```sh
 npx skills add BNB-LG/product-launch-video --skill product-launch-video

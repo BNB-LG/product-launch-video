@@ -37,6 +37,7 @@ sudo apt-get install ffmpeg libfontconfig1 libegl1 libgl1 python3-venv
 | Surface | Evidence |
 | --- | --- |
 | Linux x86-64, Python 3.12, FFmpeg 7.1 | Isolated folder install, portrait and landscape checks, local MP4 export, WAV processing, video decode and optional C++17 glass rendering |
+| Vercel Skills CLI 1.12.2 | Verified discovery from the public repository. In an isolated Codex and Cursor project, `--copy` installed all 32 files in `.agents/skills/product-launch-video`. A local storyboard and offline preview passed. |
 | Codex, Claude Code, Cursor, OpenCode | Discovery locations from linked docs. End-to-end activation in all four hosts has not been tested. |
 | macOS, Windows and managed hosts | Check Python wheels, media tools, local execution permissions and writable paths. Rendering unverified. The paid helper needs POSIX file locking. |
 | LeapLark | Offline contract tests and anonymous public quote validation. Live billing depends on the authorized account. No sandbox test can certify an eventual charge. |
@@ -47,4 +48,4 @@ sudo apt-get install ffmpeg libfontconfig1 libegl1 libgl1 python3-venv
 
 精简版 Ubuntu 24.04 请先按上面的 apt 命令安装系统库。Skia 导入时依赖 libegl1 和 libgl1，无需独立显卡。
 
-已在 Linux 隔离目录验证脚本、横竖版画面、视频解码及玻璃动效。四个客户端的目录来自官方文档，自动触发和其他操作系统仍需分别验证。卸载前保存工程和任务记录，先对账，再使用原安装器的移除功能，或仅移走本技能的目录。
+已在 Linux 隔离目录验证脚本、横竖版画面、视频解码及玻璃动效。Skills CLI 1.12.2 已从公开仓库识别此技能。指定 Codex 和 Cursor 时，隔离项目中的安装命令将 32 个文件复制到共享的 `.agents/skills/product-launch-video` 目录。已在该副本上验证分镜和离线预览。表中四个客户端的专用目录来自官方文档，自动触发和其他操作系统仍需分别验证。卸载前保存工程和任务记录，先对账，再使用原安装器的移除功能，或仅移走本技能的目录。

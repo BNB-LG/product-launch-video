@@ -4,15 +4,15 @@
 
 给 Agent 一段产品介绍、几张截图或一段素材，做一条让观众看懂产品的发布短片。关键操作踩在节拍上，文案、镜头和时间都能改。
 
-[![LeapLark MCP 概念片。从输入预算、比较模型到点击确认，红色玻璃环最终变成动态海报。](docs/demo.webp)](https://raw.githubusercontent.com/BNB-LG/product-launch-video/main/docs/leaplark-mcp.mp4)
+[![LeapLark MCP 概念片。从输入预算、比较模型到点击确认，红色玻璃环最终变成动态海报。](docs/demo.webp)](https://github.com/BNB-LG/product-launch-video/releases/download/v1.0.0/LeapLark-MCP-Concept.zh-CN.mp4)
 
-**[看 28 秒有声原片](https://raw.githubusercontent.com/BNB-LG/product-launch-video/main/docs/leaplark-mcp.mp4)**　·　[中文九宫格](docs/storyboard.zh-CN.png)　·　[中文字幕](docs/leaplark-mcp.zh-CN.vtt)　·　[逐帧节拍表](docs/cues.csv)
+**[下载 28 秒中文字幕版](https://github.com/BNB-LG/product-launch-video/releases/download/v1.0.0/LeapLark-MCP-Concept.zh-CN.mp4)**　·　[有声原片](https://raw.githubusercontent.com/BNB-LG/product-launch-video/main/docs/leaplark-mcp.mp4)　·　[中文九宫格](docs/storyboard.zh-CN.png)　·　[单独下载字幕](docs/leaplark-mcp.zh-CN.vtt)　·　[逐帧节拍表](docs/cues.csv)
 
-**LeapLark MCP 为概念演示。** 片中的界面、模型、时长参数和金额都用于说明流程，没有发生真实扣费，也不代表 MCP 功能已经上线。原片为英文界面，另附可加载的中文字幕和中文分镜。
+**LeapLark MCP 为概念演示。** 片中的界面、模型、时长参数和金额都用于说明流程，没有发生真实扣费，也不代表 MCP 功能已经上线。原片是英文界面。中文字幕版保留了全部原始画面和声音，字幕可开关。若播放器未自动显示，请在字幕菜单选择“简体中文”。
 
 ## 三步开始
 
-**1. 把 Skill 装进 Agent。** 在项目目录运行以下命令，或按[安装说明](docs/install.md)直接复制文件夹。
+**1. 把 Skill 装进 Agent。** 在项目目录运行以下命令，或[下载独立安装包](https://github.com/BNB-LG/product-launch-video/releases/download/v1.0.0/Product-Launch-Video-Skill-1.0.0.zip)，按[安装说明](docs/install.md)直接复制文件夹。
 
 ```sh
 npx skills add BNB-LG/product-launch-video --skill product-launch-video
