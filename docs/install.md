@@ -24,6 +24,12 @@ mkdir -p .agents/skills
 test ! -e .agents/skills/product-launch-video && cp -R skills/product-launch-video .agents/skills/
 ```
 
+On minimal Ubuntu 24.04 systems, install the headless rendering dependencies before importing Skia. You do not need a GPU.
+
+```sh
+sudo apt-get install ffmpeg libfontconfig1 libegl1 libgl1 python3-venv
+```
+
 [Prepare Python and FFmpeg](../skills/product-launch-video/references/setup.md). Rendering requires a local shell and disk space. Let the agent plan in text when its runtime cannot render. Run a proof first. Before removing the skill, save any projects elsewhere and reconcile pending paid jobs. Use the original installer's removal command or remove only this skill folder after checking its contents. Never delete a job marker to retry a payment.
 
 ## Compatibility evidence
@@ -38,5 +44,7 @@ test ! -e .agents/skills/product-launch-video && cp -R skills/product-launch-vid
 ## 简体中文
 
 在项目目录运行上方安装命令并选择 Agent，或者从发布页下载单独的技能包。解压后把完整的 `product-launch-video` 文件夹复制到表中一个位置，避免重复加载。如需关闭安装器遥测，可在 macOS 或 Linux 的命令前加 `DISABLE_TELEMETRY=1`。首次安装依赖需要包源。安装后按[中文操作指南](../skills/product-launch-video/references/guide.zh-CN.md)先做本地分镜，不需要密钥。
+
+精简版 Ubuntu 24.04 请先按上面的 apt 命令安装系统库。Skia 导入时依赖 libegl1 和 libgl1，无需独立显卡。
 
 已在 Linux 隔离目录验证脚本、横竖版画面、视频解码及玻璃动效。四个客户端的目录来自官方文档，自动触发和其他操作系统仍需分别验证。卸载前保存工程和任务记录，先对账，再使用原安装器的移除功能，或仅移走本技能的目录。

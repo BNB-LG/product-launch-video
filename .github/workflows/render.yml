@@ -24,7 +24,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes ffmpeg libfontconfig1
+          sudo apt-get install --yes ffmpeg libfontconfig1 libegl1 libgl1
           python -m pip install -r skills/product-launch-video/requirements.txt ruff==0.14.10
       - run: ruff check --select F skills tests
       - run: ruff format --line-length 105 --check skills tests
