@@ -1,0 +1,42 @@
+# Installation and removal · 安装与卸载
+
+## One installation per project
+
+Use [the Skills CLI](https://skills.sh/docs/cli) in the project directory. Review the installer and select the agent you use. To avoid installer telemetry, add `DISABLE_TELEMETRY=1` before the command on macOS/Linux. The installer and the renderer are separate programs.
+
+```sh
+npx skills add BNB-LG/product-launch-video --skill product-launch-video
+```
+
+Alternatively extract [the release ZIP](https://github.com/BNB-LG/product-launch-video/releases/latest) and copy the whole `product-launch-video` folder into one skills directory. From a repository checkout the folder is at `skills/product-launch-video`. Leave existing installations intact until you check the version. Keep the scripts, assets and notices together.
+
+| Client | Project folder | Personal folder | Call |
+| --- | --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/skills/) | `.agents/skills/` | `~/.agents/skills/` | `$product-launch-video` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `~/.claude/skills/` | `/product-launch-video` |
+| [Cursor](https://cursor.com/docs/context/skills) | `.cursor/skills/` | `~/.cursor/skills/` | `/` then select the skill |
+| [OpenCode](https://opencode.ai/docs/skills/) | `.opencode/skills/` | `~/.config/opencode/skills/` | Ask to load `product-launch-video` |
+
+Copy example from a checkout into a Codex project on macOS or Linux. Run from the repository root.
+
+```sh
+mkdir -p .agents/skills
+test ! -e .agents/skills/product-launch-video && cp -R skills/product-launch-video .agents/skills/
+```
+
+[Prepare Python and FFmpeg](../skills/product-launch-video/references/setup.md). Rendering requires a local shell and disk space. Let the agent plan in text when its runtime cannot render. Run a proof first. Before removing the skill, save any projects elsewhere and reconcile pending paid jobs. Use the original installer's removal command or remove only this skill folder after checking its contents. Never delete a job marker to retry a payment.
+
+## Compatibility evidence
+
+| Surface | Evidence |
+| --- | --- |
+| Linux x86-64, Python 3.12, FFmpeg 7.1 | Isolated folder install, portrait and landscape checks, local MP4 export, WAV processing, video decode and optional C++17 glass rendering |
+| Codex, Claude Code, Cursor, OpenCode | Discovery locations from linked docs. End-to-end activation in all four hosts has not been tested. |
+| macOS, Windows and managed hosts | Check Python wheels, media tools, local execution permissions and writable paths. Rendering unverified. The paid helper needs POSIX file locking. |
+| LeapLark | Offline contract tests and anonymous public quote validation. Live billing depends on the authorized account. No sandbox test can certify an eventual charge. |
+
+## 简体中文
+
+在项目目录运行上方安装命令并选择 Agent，或者从发布页下载单独的技能包。解压后把完整的 `product-launch-video` 文件夹复制到表中一个位置，避免重复加载。如需关闭安装器遥测，可在 macOS 或 Linux 的命令前加 `DISABLE_TELEMETRY=1`。首次安装依赖需要包源。安装后按[中文操作指南](../skills/product-launch-video/references/guide.zh-CN.md)先做本地分镜，不需要密钥。
+
+已在 Linux 隔离目录验证脚本、横竖版画面、视频解码及玻璃动效。四个客户端的目录来自官方文档，自动触发和其他操作系统仍需分别验证。卸载前保存工程和任务记录，先对账，再使用原安装器的移除功能，或仅移走本技能的目录。

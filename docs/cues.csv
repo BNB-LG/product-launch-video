@@ -1,0 +1,38 @@
+frame,event,shot
+0,Glass detail and first word,Hook
+15,Second word,Hook
+30,Second line,Hook
+45,Question lands,Hook
+60,Composer slides into focus,Prompt
+90,Type U,Prompt
+95,Type n,Prompt
+99,Type d,Prompt
+104,Type e,Prompt
+110,Type r,Prompt
+115,Type space,Prompt
+121,Type dollar,Prompt
+127,Type zero,Prompt
+133,Type decimal,Prompt
+140,Type first digit,Prompt
+146,Type last digit,Prompt
+153,Type full stop,Prompt
+165,Press enter,Prompt
+180,Discover matching models,Match
+195,First candidate,Match
+210,Second candidate,Match
+225,Third candidate,Match
+255,Select lowest estimate,Match
+300,Approval sheet,Approval
+315,Estimated cost,Approval
+375,Pointer hover,Approval
+405,Approve and run,Approval
+420,Progress dial,Render
+480,Enter ring,Glass
+540,Refraction close-up,Glass
+600,Reveal optical title,Poster
+645,Pull back,Poster
+660,Player docks,Result
+675,Ready message,Result
+705,Actual cost,Result
+765,Red wipe,Sign-off
+780,Original logo and concept label,Sign-off

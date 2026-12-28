@@ -1,0 +1,26 @@
+[
+  {
+    "query": "I'm launching a pocket projector. Cut my footage into a 25-second cinematic showcase with a product reveal and a preorder card. Don't generate new footage.",
+    "should_trigger": true
+  },
+  {
+    "query": "把这个记账工具的三张截图做成竖屏发布短片。重点演示拍发票、选类别和导出报表，先给我看分镜。",
+    "should_trigger": true
+  },
+  {
+    "query": "Show our new calendar MCP in action. Make a short demo video with a typed request, two proposed slots and a booking confirmation. It's still a concept.",
+    "should_trigger": true
+  },
+  {
+    "query": "我们准备推出上门维修服务。帮我做一条中文动效广告，演示怎么预约和跟踪师傅的位置，用示例数据。",
+    "should_trigger": true
+  },
+  {
+    "query": "Our launch film is final. Please write a plain-text announcement for the mailing list using this transcript.",
+    "should_trigger": false
+  },
+  {
+    "query": "给网页里的取色按钮加个点击动效，直接改现有 CSS，页面布局保持不变。",
+    "should_trigger": false
+  }
+]

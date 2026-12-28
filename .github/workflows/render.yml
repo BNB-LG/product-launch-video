@@ -1,0 +1,33 @@
+name: Offline render checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      PLV_INTEGRATION: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg libfontconfig1
+          python -m pip install -r skills/product-launch-video/requirements.txt ruff==0.14.10
+      - run: ruff check --select F skills tests
+      - run: ruff format --line-length 105 --check skills tests
+      - run: python -m unittest discover -s tests -v
+      - name: Check default offline preview
+        run: python skills/product-launch-video/scripts/leaplark.py --prompt-file skills/product-launch-video/examples/shot.txt
