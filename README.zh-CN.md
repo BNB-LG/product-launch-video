@@ -10,9 +10,11 @@
 
 **LeapLark MCP 为概念演示。** 片中的界面、模型、时长参数和金额都用于说明流程，没有发生真实扣费，也不代表 MCP 功能已经上线。原片是英文界面。中文字幕版保留了全部原始画面和声音，字幕可开关。若播放器未自动显示，请在字幕菜单选择“简体中文”。
 
+> **v1.0.1 安全更新**　新付费生成已暂停。你仍可离线制作影片、查询公开报价，或按原任务 ID 恢复已受理的任务。估价不能保证最终扣费上限。
+
 ## 三步开始
 
-**1. 把 Skill 装进 Agent。** 在项目目录运行以下命令，或[下载独立安装包](https://github.com/BNB-LG/product-launch-video/releases/download/v1.0.0/Product-Launch-Video-Skill-1.0.0.zip)，按[安装说明](docs/install.md)直接复制文件夹。
+**1. 把 Skill 装进 Agent。** 在项目目录运行以下命令，或[下载独立安装包](https://github.com/BNB-LG/product-launch-video/releases/download/v1.0.1/Product-Launch-Video-Skill-1.0.1.zip)，按[安装说明](docs/install.md)直接复制文件夹。
 
 ```sh
 npx skills add BNB-LG/product-launch-video --skill product-launch-video
@@ -41,9 +43,11 @@ npx skills add BNB-LG/product-launch-video --skill product-launch-video
 | --- | --- | --- |
 | 本地动效 | $0 | 大字、界面、按钮、对比 |
 | 自有或已授权视频 | $0 | 精确展示实物和真实用法 |
-| 可选 [LeapLark](https://leaplark.ai/docs/ai.json) 生成 | 实时核价 | 新增一段 4 秒视觉镜头 |
+| [LeapLark](https://leaplark.ai/docs/ai.json) 镜头估价 | 只读核价 | 规划一段 4 秒镜头 |
 
-付费脚本当前支持 **Seedance 2.0 Mini**，一次一条 4 秒、480p、16:9 的静音镜头。在技能目录运行 `python3 scripts/budgets.py --check-price`，最多可对比 5 款 Seedance 模型的单价与各自示例用量。预估与最终结算可能不同。明确要求立即生成，并给出预算或指定了支持的模型，匹配范围内就不用再次确认。直接生成无需另行确认分镜。两者都没说时，先给你选方案。只指定模型且没给预算时，单条估价超过 0.10 美元会先停下询问，这是防误扣阈值，并非标价。询价、做分镜、安装本身不会扣费。超出上限、需要更换模型或余额不足时，先停下。不会自动充值或重复下单。[完整安全流程](skills/product-launch-video/references/guide.zh-CN.md)
+在技能目录运行 `python3 scripts/budgets.py --check-price` 可比较公开估价。单镜头报价支持 **Seedance 2.0 Mini**，4 秒、480p、16:9、静音。明确要求生成并给出预算或指定该型号时，Agent 会沿用这个选择，无需重复确认。只指定型号时按单条估价规划，超过 0.10 美元先询问预算。没有明确选择时，先比较本地动效、自有素材与生成方案。
+
+**在能独立核验服务端单笔美元硬限额之前，脚本会阻止新付费任务。** 报价使用示例用量，实际结算可能不同。确认预算、安装或询价都不会发起新订单。不会自动充值或重试扣费。[安全说明](skills/product-launch-video/references/guide.zh-CN.md)
 
 ## 本地试跑
 
@@ -57,6 +61,6 @@ python3 scripts/launch.py --brief "$P/brief.json" --out "$P/master" --width 1920
 printf '%s\n' "$P/master/final.mp4"
 ```
 
-用 `--template poster` 切换到需要 C++17 编译器的红色玻璃示例。加 `--portrait` 输出竖版，`--visual` 导入视频，`--music` 导入获授权的 WAV。未指定音乐时，渲染器会合成界面音效。密钥不进入聊天、素材和代码仓库。
+用 `--template poster` 切换到需要 C++17 编译器的红色玻璃示例。检查内置源码后，给分镜和渲染命令都加上 `--allow-native-glass`。加 `--portrait` 输出竖版，`--visual` 导入视频，`--music` 导入获授权的 WAV。未指定音乐时，渲染器会合成界面音效。密钥不进入聊天、素材和代码仓库。
 
 [安装与卸载](docs/install.md) · [中文指南](skills/product-launch-video/references/guide.zh-CN.md) · [测试](docs/checks.md) · [参与贡献](CONTRIBUTING.md) · [安全](SECURITY.md) · [MIT](LICENSE) · [素材与字体](NOTICE.md)
