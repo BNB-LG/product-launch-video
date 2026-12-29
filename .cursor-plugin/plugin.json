@@ -1,7 +1,7 @@
 {
   "name": "product-launch-video",
   "displayName": "Product Launch Video",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Plan and render product launch videos and feature demos from a brief, screenshots or footage. Export a storyboard, beat sheet, editable project and MP4 with Python and FFmpeg.",
   "author": {
     "name": "BNB-LG"

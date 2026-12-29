@@ -72,6 +72,11 @@ class TestLeapLark(unittest.TestCase):
         self.addCleanup(self.stack.close)
         enter = self.stack.enter_context
         enter(patch.object(ll.os, "environ", {"LEAPLARK_API_KEY": self.fake}))
+        # The standalone build has no trusted approval/billing adapter. Only this
+        # synthetic authority enables the legacy mock lifecycle, never a real POST.
+        self.authority = enter(
+            patch.object(ll, "verified_spending_authority", side_effect=self.controls)
+        )
         self.public = enter(patch.object(ll, "public", side_effect=self.catalog))
         self.http = enter(patch.object(ll.http.client, "HTTPSConnection", side_effect=self.connect))
         self.sleep = enter(patch.object(ll, "sleep"))
@@ -178,7 +183,18 @@ class TestLeapLark(unittest.TestCase):
         )
         return {"data": [dict(model_name=ll.MODEL, customer_quote=offer)]}
 
-    def connect(self, host, timeout):
+    def controls(self, scope, body):
+        return dict(
+            approval_sha256=ll.fingerprint(scope),
+            provider_enforced=True,
+            available_usd="1",
+            max_charge_usd=scope["budget_usd"],
+            expires_at=scope["expires_at"],
+        )
+
+    def connect(self, host, timeout, *, context):
+        self.assertTrue(context.check_hostname)
+        self.assertEqual(context.verify_mode, ll.ssl.CERT_REQUIRED)
         self.assertEqual(host, "api.leaplark.ai")
         test = self
 
@@ -247,6 +263,28 @@ class TestLeapLark(unittest.TestCase):
 
     def posts(self):
         return sum(m == "POST" for m, _ in self.events)
+
+    def test_independent_charge_evidence(self):
+        args = self.live
+        scope = self.read("quote")
+        scope.pop("approval_sha256")
+        evidence = self.controls(scope, b"")
+        for changes in (
+            {"provider_enforced": False},
+            {"max_charge_usd": "0.11"},
+            {"max_charge_usd": "0.001"},
+            {"available_usd": "0.01"},
+            {"approval_sha256": "a" * 64},
+            {"expires_at": 0},
+        ):
+            self.authority.side_effect = None
+            self.authority.return_value = {**evidence, **changes}
+            self.call(args, 1)
+            self.http.assert_not_called()
+        self.authority.side_effect = [evidence, None]
+        self.call(args, 1)
+        self.assertEqual(self.posts(), 0)
+        self.assertFalse((self.folder / "intent.json").exists())
 
     def test_offline_and_quote(self):
         self.assertFalse(json.loads(self.call(self.args))["submitted"])

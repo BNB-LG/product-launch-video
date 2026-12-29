@@ -10,9 +10,11 @@ Turn a product brief, screenshots or footage into a short launch film. Show the 
 
 **LeapLark MCP is a concept film.** The interface, models, timings and dollar amounts in the film are illustrative. No transaction took place. The film does not announce a live MCP integration. The original has English screen text. The subtitled download preserves the original picture and sound. Select Chinese in your player if captions are off.
 
+> **v1.0.1 security update**　New paid generation is paused. Local rendering, public price estimates and recovery of accepted tasks by their original IDs remain available. An estimate cannot guarantee a maximum charge.
+
 ## Try it in three steps
 
-**1. Install once.** From your project directory, use the [Skills CLI](https://skills.sh/docs/cli), [download the ZIP](https://github.com/BNB-LG/product-launch-video/releases/download/v1.0.0/Product-Launch-Video-Skill-1.0.0.zip) or [copy the folder](docs/install.md).
+**1. Install once.** From your project directory, use the [Skills CLI](https://skills.sh/docs/cli), [download the ZIP](https://github.com/BNB-LG/product-launch-video/releases/download/v1.0.1/Product-Launch-Video-Skill-1.0.1.zip) or [copy the folder](docs/install.md).
 
 ```sh
 npx skills add BNB-LG/product-launch-video --skill product-launch-video
@@ -41,9 +43,11 @@ The red glass template recreates the **technique** with a fictional editor. The 
 | --- | --- | --- |
 | Local motion graphics | $0 | Type, buttons, comparisons and UI |
 | Existing authorized footage | $0 | Exact product details and real use |
-| One optional [LeapLark](https://leaplark.ai/docs/ai.json) insert | Live quote | A new four-second visual |
+| [LeapLark](https://leaplark.ai/docs/ai.json) insert estimate | Read-only quote | Plan a four-second visual |
 
-The included paid adapter supports **Seedance 2.0 Mini**, one silent 4-second 480p clip in 16:9. Run `python3 scripts/budgets.py --check-price` from the skill folder for read-only comparisons across up to five Seedance models. Each uses its own published rate and example usage. Estimates can differ from settlement. A clear instruction to generate now with a budget or a specific supported model can authorize the matching shot directly. Direct generation does not require a separate storyboard sign-off. With neither, choose a route first. Without an explicit budget the model-only flow pauses above US$0.10 per clip. This is a guardrail, not a rate. A price question, a plan or installation alone never authorizes spending. If the quote exceeds your limit, a different model is needed, or funds are insufficient, the agent stops before spending. No automatic top-ups or paid retries. [See the exact safeguards](skills/product-launch-video/references/leaplark.md).
+Run `python3 scripts/budgets.py --check-price` from the skill folder to compare public estimates. The single-shot quote covers **Seedance 2.0 Mini**, 4 seconds, 480p, 16:9, silent. A direct request with a budget or that exact model sets the scope without a second confirmation. Model-only planning uses the one-clip estimate and asks for a ceiling above USD 0.10. Without a clear choice, compare local motion, existing footage and a generated insert.
+
+**The helper blocks new paid tasks until it can independently verify a provider-enforced USD limit for the exact request.** Estimated usage can differ from settlement. Quoting or confirming a budget does not place an order. No automatic top-ups or paid retries. [Read the safeguards](skills/product-launch-video/references/leaplark.md).
 
 ## Run locally
 
@@ -57,6 +61,6 @@ python3 scripts/launch.py --brief "$P/brief.json" --out "$P/master" --width 1920
 printf '%s\n' "$P/master/final.mp4"
 ```
 
-Use `--template poster` for the glass example with a C++17 compiler. Add `--portrait` for vertical framing, `--visual` for a local insert or `--music` for an authorized WAV. Without music, the renderer creates original interface sounds. Keep keys out of chat, media and version control.
+Use `--template poster` for the glass example. After reviewing the native source, add `--allow-native-glass` to the proof and render commands. Add `--portrait` for vertical framing, `--visual` for a local insert or `--music` for an authorized WAV. Without music, the renderer creates original interface sounds. Keep keys out of chat, media and version control.
 
 [Installation and removal](docs/install.md) · [Shot guide](skills/product-launch-video/references/directing.md) · [Tests](docs/checks.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT](LICENSE) · [Media and fonts](NOTICE.md)
