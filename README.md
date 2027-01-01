@@ -10,11 +10,11 @@ Turn a product brief, screenshots or footage into a short launch film. Show the 
 
 **LeapLark MCP is a concept film.** The interface, models, timings and dollar amounts in the film are illustrative. No transaction took place. The film does not announce a live MCP integration. The original has English screen text. The subtitled download preserves the original picture and sound. Select Chinese in your player if captions are off.
 
-> **v1.0.1 security update**　New paid generation is paused. Local rendering, public price estimates and recovery of accepted tasks by their original IDs remain available. An estimate cannot guarantee a maximum charge.
+> **v1.0.2 price estimates**　New paid generation is paused. Local rendering, public price estimates and recovery of accepted tasks by their original IDs remain available. An estimate cannot guarantee a maximum charge.
 
 ## Try it in three steps
 
-**1. Install once.** From your project directory, use the [Skills CLI](https://skills.sh/docs/cli), [download the ZIP](https://github.com/BNB-LG/product-launch-video/releases/download/v1.0.1/Product-Launch-Video-Skill-1.0.1.zip) or [copy the folder](docs/install.md).
+**1. Install once.** From your project directory, use the [Skills CLI](https://skills.sh/docs/cli), [download the ZIP](https://github.com/BNB-LG/product-launch-video/releases/download/v1.0.2/Product-Launch-Video-Skill-1.0.2.zip) or [copy the folder](docs/install.md).
 
 ```sh
 npx skills add BNB-LG/product-launch-video --skill product-launch-video
@@ -47,7 +47,7 @@ The red glass template recreates the **technique** with a fictional editor. The 
 
 Run `python3 scripts/budgets.py --check-price` from the skill folder to compare public estimates. The single-shot quote covers **Seedance 2.0 Mini**, 4 seconds, 480p, 16:9, silent. A direct request with a budget or that exact model sets the scope without a second confirmation. Model-only planning uses the one-clip estimate and asks for a ceiling above USD 0.10. Without a clear choice, compare local motion, existing footage and a generated insert.
 
-**The helper blocks new paid tasks until it can independently verify a provider-enforced USD limit for the exact request.** Estimated usage can differ from settlement. Quoting or confirming a budget does not place an order. No automatic top-ups or paid retries. [Read the safeguards](skills/product-launch-video/references/leaplark.md).
+**The helper blocks new paid tasks until it can independently verify a provider-enforced USD limit for the exact request.** The exact catalog option determines the estimate. It uses duration at a per-second rate or an example’s output tokens at a per-million rate. A per-second display can itself be estimated from tokens. Actual charges may differ. Quoting or confirming a budget does not place an order. No automatic top-ups or paid retries. [Read the safeguards](skills/product-launch-video/references/leaplark.md).
 
 ## Run locally
 

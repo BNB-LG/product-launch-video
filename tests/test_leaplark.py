@@ -142,11 +142,15 @@ class TestLeapLark(unittest.TestCase):
                 dict(method=m, path=p, urlTemplate="https://api.leaplark.ai" + p)
                 for m, p in [("POST", ll.CREATE), ("GET", ll.CREATE + "/{task_id}"), ("GET", ll.CONTENT)]
             ]
-            endpoints[0]["request"] = {"parameters": [{"name": v} for v in (*ll.SPEC, "content")]}
+            endpoints[0]["request"] = {
+                "parameters": [{"name": v} for v in (*ll.SPEC, "content")],
+                "body": dict(**ll.SPEC, content=[dict(type="text", text="a radio")]),
+            }
             endpoints[1]["response"] = {
                 "example": dict(
                     model=ll.MODEL,
                     billing_meter="output_tokens",
+                    usage_status="reported",
                     requested_media=dict(duration_seconds=4, resolution="480p", ratio="16:9"),
                     usage={"completion_tokens": 40600 if self.behavior == "new_usage" else 40594},
                 )
@@ -177,6 +181,7 @@ class TestLeapLark(unittest.TestCase):
         item = dict(spec="480p/text_to_video", rate=rate)
         offer = dict(
             available=True,
+            version=277,
             currency="EUR" if self.behavior == "new_currency" else "USD",
             options=[item],
             refresh_at=0 if self.behavior == "stale" else int(ll.time.time()) + 600,
@@ -294,6 +299,85 @@ class TestLeapLark(unittest.TestCase):
         self.assertIsNone(q["net_settled_usd"])
         self.http.assert_not_called()
         self.assertFalse(self.folder.exists())
+
+    def seconds_catalog(self):
+        docs, catalog, offers = map(self.catalog, ll.PUBLIC)
+        offer = offers["data"][0]["customer_quote"]
+        rate = dict(unit="second", input=0, output=0, amount="0.01345838984701708")
+        exact = dict(spec="480p/text_to_video", rate=rate, active_tariff=0)
+        other = dict(spec="480p/image_to_video", rate=dict(rate, amount=7), active_tariff=1)
+        offer.update(
+            billing_unit="token",
+            estimated_from_tokens=True,
+            active_tariff=1,
+            base_rate=other["rate"],
+            rate=other["rate"],
+            options=[other, exact],
+            tariffs=[dict(exact), dict(other)],
+        )
+        inputs = dict(zip(ll.PUBLIC, [docs, catalog, offers]))
+        self.public.side_effect = inputs.__getitem__
+        return docs, catalog, offer
+
+    def test_seconds_are_a_display_estimate_only(self):
+        docs, _, _ = self.seconds_catalog()
+        sample = docs["modelProfiles"][ll.MODEL]["endpoints"][1]["response"]["example"]
+        del sample["usage"]  # seconds do not require or multiply by example tokens
+        q = json.loads(self.call(["--check-price"]))
+        self.assertEqual(q["option_spec"], "480p/text_to_video")
+        self.assertEqual(q["unit"], "second")
+        self.assertEqual(q["usd_per_second"], "0.01345838984701708")
+        self.assertEqual(q["estimate_usd"], "0.053834")
+        self.assertEqual(q["billing_unit"], "token")
+        self.assertTrue(q["estimated_from_tokens"])
+        self.assertEqual(q["quote_version"], 277)
+        self.assertLess(q["checked_at"] + 45, q["refresh_at"])
+        for field in ("example_tokens", "usd_per_million", "net_settled_usd"):
+            self.assertIsNone(q[field])
+        for field in ("submitted", "hard_limit_verified", "settlement_verified"):
+            self.assertIs(q[field], False)
+        self.http.assert_not_called()
+        self.assertFalse(self.folder.exists())
+
+    def test_seconds_review_cannot_enable_payment(self):
+        self.seconds_catalog()
+        self.authority.side_effect = None
+        self.authority.return_value = None
+        with patch.object(ll, "credential", side_effect=AssertionError) as credential:
+            args = self.prepare()
+            self.assertEqual(self.read("quote")["unit"], "second")
+            self.assertIn("No new order", self.call(args, 1))
+            credential.assert_not_called()
+        self.http.assert_not_called()
+        self.assertEqual([x.name for x in self.folder.iterdir()], ["quote.json"])
+
+    def test_seconds_bad_data_preserves_brief_and_rejects_scoped_quote(self):
+        before = self.brief.read_bytes()
+        for field, value in (
+            ("currency", "EUR"),
+            ("version", None),
+            ("available", False),
+            ("refresh_at", 0),
+            ("billing_unit", "frames"),
+            ("estimated_from_tokens", False),
+        ):
+            with self.subTest(field=field):
+                _, _, offer = self.seconds_catalog()
+                offer[field] = value
+                self.call(["--check-price", *self.scope], 1)
+        self.assertEqual(self.brief.read_bytes(), before)
+        self.assertFalse((self.folder / "quote.json").exists())
+        self.http.assert_not_called()
+
+    def test_seconds_mismatched_route_or_tariff_does_not_fall_back(self):
+        docs, _, offer = self.seconds_catalog()
+        offer["options"][1]["active_tariff"] = 1
+        self.assertIn("tariff", self.call(["--check-price"], 1))
+        offer["options"][1]["active_tariff"] = 0
+        endpoints = docs["modelProfiles"][ll.MODEL]["endpoints"]
+        endpoints[2]["urlTemplate"] = "https://example.invalid/"
+        self.assertIn("Route changed", self.call(["--check-price"], 1))
+        self.http.assert_not_called()
 
     def test_missing_credential(self):
         ll.os.environ.clear()

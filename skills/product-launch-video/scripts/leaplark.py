@@ -132,54 +132,180 @@ def public(path):
         conn.close()
 
 
+# Both public estimators cover exactly the same one-clip request. Never use
+# the first option, the model's base rate or an official comparison price.
+MEDIA = dict(duration_seconds=SPEC["duration"], resolution=SPEC["resolution"], ratio=SPEC["ratio"])
+OPTION = MEDIA["resolution"] + "/text_to_video"
+
+
+def unique(rows, key, value, error):
+    matches = [r for r in rows if r[key] == value]
+    check(len(matches) == 1, error)
+    return matches[0]
+
+
+def price_for(name, docs, catalog, offers, now, *, single=False):
+    """Parse a freshly fetched public quote. Never infer a settlement rate."""
+    try:
+        origin = "https://" + API
+        check(docs["modelApi"]["origin"] == origin, "API origin changed.")
+        check(
+            all(d.get("success", True) is True for d in (docs, catalog, offers)),
+            "Catalog lookup failed.",
+        )
+        model = unique(catalog["data"]["models"], "id", name, "Missing or duplicate model.")
+        check(
+            model["available"] is True and {"method": "POST", "path": CREATE} in model["endpoints"],
+            "Model or route unavailable.",
+        )
+        endpoints = docs["modelProfiles"][name]["endpoints"]
+        routes = {(e["method"], e["path"]): e for e in endpoints}
+        check(len(routes) == len(endpoints), "Duplicate public route.")
+        status = CREATE + "/{task_id}"
+        request = routes["POST", CREATE]["request"]
+        if single:
+            for method, path in (("POST", CREATE), ("GET", status), ("GET", CONTENT)):
+                check(routes[method, path]["urlTemplate"] == origin + path, "Route changed.")
+            fields = {v["name"] for v in request["parameters"]}
+            check((set(SPEC) | {"content"}) <= fields, "Request contract changed.")
+        body = request["body"]
+        if single:
+            check(
+                all(body.get(k, False) is False for k in ("generate_audio", "watermark")),
+                "Unexpected audio or watermark setting for Mini.",
+            )
+        texts = body.get("content", [])
+        text_only = (
+            isinstance(body.get("prompt"), str) and body["prompt"].strip() and "content" not in body
+        ) or (
+            "prompt" not in body
+            and isinstance(texts, list)
+            and texts
+            and all(
+                set(t) == {"type", "text"}
+                and t["type"] == "text"
+                and isinstance(t["text"], str)
+                and t["text"].strip()
+                for t in texts
+            )
+        )
+        sample = routes["GET", status]["response"]["example"]
+        check(
+            body["model"] == sample["model"] == name
+            and text_only
+            and set(body) <= (set(SPEC) | {"content", "prompt", "size"})
+            and ("resolution" in body) != ("size" in body)
+            and body["duration"] == MEDIA["duration_seconds"]
+            and body.get("resolution", body.get("size")) == MEDIA["resolution"]
+            and body["ratio"] == MEDIA["ratio"]
+            and sample["requested_media"] == MEDIA,
+            "No matching 4 s, 480p, 16:9 text-to-video example.",
+        )
+        entry = unique(offers["data"], "model_name", name, "Missing or duplicate price entry.")
+        offer = entry["customer_quote"]
+        check(offer["available"] is True and offer["currency"] == "USD", "No available USD quote.")
+        version, expiry = offer.get("version"), offer.get("refresh_at")
+        check(type(version) is int and version > 0, "Missing or invalid quote version.")
+        # checked_at in our output always records local observation time. Refuse
+        # a stale or ambiguous source timestamp if the catalog supplies one.
+        observed = offer.get("checked_at", now)
+        check(
+            type(observed) is int and 0 <= now - observed < REVIEW_SECONDS,
+            "Stale or invalid catalog observation time.",
+        )
+        check(
+            type(expiry) is int and now + 45 < expiry <= 253402300799,
+            "Missing, expired or expiring public price. Recheck later.",
+        )
+        option = unique(
+            offer["options"], "spec", OPTION, "Missing or duplicate 480p/text_to_video rate."
+        )
+        rate = option["rate"]
+        check(
+            all(item.get("currency", "USD") == "USD" for item in (option, rate)),
+            "Conflicting option currency.",
+        )
+        if "active_tariff" in option or "tariffs" in offer:
+            index, tariffs = option["active_tariff"], offer["tariffs"]
+            check(
+                type(index) is int
+                and 0 <= index < len(tariffs)
+                and tariffs[index]["spec"] == OPTION
+                and tariffs[index]["rate"] == rate,
+                "Active tariff disagrees with the selected option.",
+            )
+        return estimate_option(offer, rate, sample, now)
+    except (KeyError, TypeError, AttributeError, ValueError, ArithmeticError, IndexError):
+        raise Stop("Missing or malformed quote, route or usage data. Keep the brief offline.") from None
+
+
+def estimate_option(offer, rate, sample, now):
+    """The option unit describes the display price, even when the provider meters tokens."""
+    unit, meter = rate.get("unit"), offer.get("billing_unit")
+    derived = offer.get("estimated_from_tokens", False)
+    check(unit in ("second", "token"), "Missing or unsupported option unit.")
+    check(
+        type(derived) is bool
+        and (
+            (unit == "second" and meter == "token" and derived)
+            or (not derived and meter in (None, unit))
+        ),
+        "Inconsistent price unit and billing metadata.",
+    )
+    inactive = [
+        rate["input"],
+        rate["output" if unit == "second" else "amount"],
+        rate.get("cache_read", 0),
+        rate.get("cache_write", 0),
+    ]
+    check(all(type(v) is not bool and v == 0 for v in inactive), "Unsupported mixed pricing.")
+    price = dict(
+        checked_at=now,
+        checked_utc=datetime.fromtimestamp(now, timezone.utc).isoformat(timespec="seconds"),
+        refresh_at=offer["refresh_at"],
+        quote_version=offer["version"],
+        source="https://leaplark.ai" + PUBLIC[2],
+        option_spec=OPTION,
+        currency="USD",
+        option_unit=unit,
+        billing_unit=meter,
+        estimated_from_tokens=derived,
+        settlement_verified=False,
+        hard_limit_verified=False,
+        note="Public estimate only. Actual usage, net charge and a binding USD ceiling are unverified.",
+    )
+    if unit == "second":
+        amount = usd(rate["amount"])
+        total = (MEDIA["duration_seconds"] * amount).quantize(Decimal(".000001"), rounding=ROUND_UP)
+        return dict(
+            **price,
+            unit="second",
+            usd_per_second=str(amount),
+            usd_per_million=None,
+            example_tokens=None,
+            estimate_usd=str(total),
+        )
+    tokens = sample["usage"]["completion_tokens"]
+    check(
+        sample["billing_meter"] == "output_tokens"
+        and sample["usage_status"] == "reported"
+        and type(tokens) is int
+        and tokens > 0,
+        "No verified example output-token usage for this specification.",
+    )
+    output = usd(rate["output"])
+    return dict(
+        **price,
+        unit="million_output_tokens",
+        usd_per_million=str(output),
+        example_tokens=tokens,
+        estimate_usd=estimate(tokens, output),
+    )
+
+
 def quote():
     docs, catalog, offers = map(public, PUBLIC)
-    origin = "https://" + API
-    profile = docs["modelProfiles"][MODEL]
-    routes = {(e["method"], e["path"]): e for e in profile["endpoints"]}
-    check(docs["modelApi"]["origin"] == origin, "API origin changed.")
-    for method, path in (("POST", CREATE), ("GET", CREATE + "/{task_id}"), ("GET", CONTENT)):
-        check(routes[method, path]["urlTemplate"] == origin + path, "Route changed.")
-    fields = {v["name"] for v in routes["POST", CREATE]["request"]["parameters"]}
-    check((set(SPEC) | {"content"}) <= fields, "Request contract changed.")
-    example = routes["GET", CREATE + "/{task_id}"]["response"]["example"]
-    tokens = example["usage"]["completion_tokens"]
-    check(
-        example["model"] == MODEL
-        and example["billing_meter"] == "output_tokens"
-        and type(tokens) is int
-        and tokens > 0
-        and example["requested_media"] == {"duration_seconds": 4, "resolution": "480p", "ratio": "16:9"},
-        "The usage example changed. Verify pricing manually.",
-    )
-    (model,) = [m for m in catalog["data"]["models"] if m["id"] == MODEL]
-    check(
-        model["available"] is True and {"method": "POST", "path": CREATE} in model["endpoints"],
-        "Model or route unavailable.",
-    )
-    (offer,) = [m["customer_quote"] for m in offers["data"] if m["model_name"] == MODEL]
-    (option,) = [o for o in offer["options"] if o["spec"] == "480p/text_to_video"]
-    rate = option["rate"]
-    check(
-        type(offer.get("refresh_at")) is int and offer["refresh_at"] > time.time() + 45,
-        "Expired or expiring public price. Recheck the quote later.",
-    )
-    check(
-        offer["available"] is True
-        and offer["currency"] == "USD"
-        and rate["unit"] == "token"
-        and rate["input"] == rate["amount"] == 0,
-        "Unsupported pricing.",
-    )
-    return dict(
-        checked_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        refresh_at=offer["refresh_at"],
-        currency="USD",
-        unit="million_output_tokens",
-        usd_per_million=str(usd(rate["output"])),
-        example_tokens=tokens,
-        estimate_usd=estimate(tokens, rate["output"]),
-    )
+    return price_for(MODEL, docs, catalog, offers, int(time.time()), single=True)
 
 
 def credential():

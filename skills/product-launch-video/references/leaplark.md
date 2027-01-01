@@ -1,6 +1,6 @@
 # LeapLark estimates and existing task recovery
 
-**v1.0.1 blocks new paid tasks.** The options below only scope an estimate. Do not request payment or send a new order. You can still finish the film with local motion or authorized footage.
+**v1.0.2 blocks new paid tasks.** The options below only scope an estimate. Do not request payment or send a new order. You can still finish the film with local motion or authorized footage.
 
 ## Choose the least expensive path that meets the brief
 
@@ -19,7 +19,7 @@ python3 scripts/launch.py --brief "$P/brief.json" --out "$P/footage-review" --wi
 
 The one-shot quote covers **one Seedance 2.0 Mini** (`seedance-2.0-mini`) text input, 4 seconds, 480p, 16:9, with audio and watermark generation disabled. Leave a suitable slot in the edit. Keep the generated shot separate from evidence of real product features.
 
-For an anonymous catalog comparison use `python3 scripts/budgets.py --check-price`. Compare only supported 4-second 480p text-to-video entries with a matching usage example. Show each model’s own unit rate, example usage and estimated total. Only Mini has a scoped quote. A comparison is not consent to submit.
+For an anonymous catalog comparison use `python3 scripts/budgets.py --check-price`. Compare only supported 4-second 480p 16:9 text-to-video entries with matching API examples. Show each model’s unit, rate, basis and estimated total. Only Mini has a scoped quote. A comparison is not consent to submit.
 
 ## Decide whether the user actually requested generation
 
@@ -46,7 +46,14 @@ Only when an online lookup is appropriate, use `python3 scripts/leaplark.py --ch
 
 Only direct HTTPS to the fixed origins using a supported system CA bundle is allowed. Unexpected proxy, TLS or certificate overrides stop a lookup. Respect network policy. If your environment requires a managed proxy or a different trust store, stay offline and consult its administrator.
 
-The estimate multiplies the matching API example's completion tokens by the 480p text-to-video customer rate in USD per million output tokens, divides by 1,000,000 and rounds up to six decimals. Actual usage can differ. Ignore comparison prices.
+Use only the exact model’s unique `customer_quote.options[]` for `480p/text_to_video`. Both commands read its `rate`, never a base, official or adjacent price. The calculation rounds up to six USD decimals.
+
+| Option unit | Calculation for one clip |
+| --- | --- |
+| `second` | 4 seconds × `rate.amount` in USD per second. With `billing_unit=token` and `estimated_from_tokens=true`, the per-second display is derived from tokens. Do not multiply by tokens again. |
+| `token` | Reported completion tokens from the same model and settings × `rate.output` in USD per million output tokens ÷ 1,000,000. |
+
+Record `checked_at` (local observation in Unix seconds), `quote_version`, `refresh_at`, `option_unit` and the unit price. Check the unit on each lookup, even when the version stays the same. A quote must have over 45 seconds left. If the catalog also supplies a check time, it must be less than 15 minutes old. An unavailable, ambiguous or stale entry has no estimate. See `excluded_reasons` in comparisons. Keep the brief and use local motion or authorized footage. Do not treat an estimate as proof of account access, a bill or an enforceable limit.
 
 ## Prepare the exact scope
 
@@ -65,7 +72,7 @@ For inline authorization, replace the last line of the `set --` command **before
 - With an immediate budgeted request, use `--authorization-source inline-budget --budget-usd 0.10` with the actual ceiling.
 - With an immediate request for the supported model, use `--authorization-source inline-model --requested-model seedance-2.0-mini`. Add `--budget-usd` when a ceiling was specified.
 
-This step performs anonymous GETs and writes only a private `quote.json`. It binds `approval_sha256` to the prompt file and exact request body, local brief and PNG storyboard fingerprints, provider route, model, settings, quantity, authorization source, price unit, currency, token basis, estimated total, ceiling, quote lifetime and job directory. It records no raw prompt, project content or filenames. The scope expires after 15 minutes or 45 seconds before the published refresh, whichever comes first. If the scope changes or expires, stop for a fresh evaluation. Never transfer approval to a different project or a second clip.
+This step performs anonymous GETs and writes only a private `quote.json`. It binds `approval_sha256` to the prompt file and exact request body, local brief and PNG storyboard fingerprints, provider route, model, settings, quantity, authorization source, price unit, currency, rate, version, usage basis, estimated total, ceiling, quote lifetime and job directory. It records no raw prompt, project content or filenames. The scope expires after 15 minutes or 45 seconds before the published refresh, whichever comes first. If the scope changes or expires, stop for a fresh evaluation. Never transfer approval to a different project or a second clip.
 
 ## Why new orders stop here
 

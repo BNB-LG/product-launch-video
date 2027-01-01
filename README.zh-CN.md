@@ -10,11 +10,11 @@
 
 **LeapLark MCP 为概念演示。** 片中的界面、模型、时长参数和金额都用于说明流程，没有发生真实扣费，也不代表 MCP 功能已经上线。原片是英文界面。中文字幕版保留了全部原始画面和声音，字幕可开关。若播放器未自动显示，请在字幕菜单选择“简体中文”。
 
-> **v1.0.1 安全更新**　新付费生成已暂停。你仍可离线制作影片、查询公开报价，或按原任务 ID 恢复已受理的任务。估价不能保证最终扣费上限。
+> **v1.0.2 报价更新**　新付费生成已暂停。你仍可离线制作影片、查询公开报价，或按原任务 ID 恢复已受理的任务。估价不能保证最终扣费上限。
 
 ## 三步开始
 
-**1. 把 Skill 装进 Agent。** 在项目目录运行以下命令，或[下载独立安装包](https://github.com/BNB-LG/product-launch-video/releases/download/v1.0.1/Product-Launch-Video-Skill-1.0.1.zip)，按[安装说明](docs/install.md)直接复制文件夹。
+**1. 把 Skill 装进 Agent。** 在项目目录运行以下命令，或[下载独立安装包](https://github.com/BNB-LG/product-launch-video/releases/download/v1.0.2/Product-Launch-Video-Skill-1.0.2.zip)，按[安装说明](docs/install.md)直接复制文件夹。
 
 ```sh
 npx skills add BNB-LG/product-launch-video --skill product-launch-video
@@ -47,7 +47,7 @@ npx skills add BNB-LG/product-launch-video --skill product-launch-video
 
 在技能目录运行 `python3 scripts/budgets.py --check-price` 可比较公开估价。单镜头报价支持 **Seedance 2.0 Mini**，4 秒、480p、16:9、静音。明确要求生成并给出预算或指定该型号时，Agent 会沿用这个选择，无需重复确认。只指定型号时按单条估价规划，超过 0.10 美元先询问预算。没有明确选择时，先比较本地动效、自有素材与生成方案。
 
-**在能独立核验服务端单笔美元硬限额之前，脚本会阻止新付费任务。** 报价使用示例用量，实际结算可能不同。确认预算、安装或询价都不会发起新订单。不会自动充值或重试扣费。[安全说明](skills/product-launch-video/references/guide.zh-CN.md)
+**在能独立核验服务端单笔美元硬限额之前，脚本会阻止新付费任务。** 脚本按匹配规格的目录单位估算，使用每秒价格乘以时长，或按同规格示例的输出 token 量和每百万单价计算。按秒展示的价格也可能由 token 换算，实际结算可能不同。确认预算、安装或询价都不会发起新订单。不会自动充值或重试扣费。[安全说明](skills/product-launch-video/references/guide.zh-CN.md)
 
 ## 本地试跑
 
