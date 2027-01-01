@@ -54,7 +54,12 @@ python3 scripts/leaplark.py --prompt-file examples/shot.txt
 python3 scripts/leaplark.py --check-price --prompt-file examples/shot.txt
 ```
 
-需要比较预算时，在分镜完成后用 `python3 scripts/budgets.py --check-price` 读取可比模型的公开报价。列明规格、数量、预计输出量、每百万单价、预计总价和上限。模型各自按官方示例计量，预估与实际账单分开。当前只有 Seedance 2.0 Mini 能建立单镜头报价范围，其他型号用于估价，不能擅自替换用户指定型号。
+需要比较预算时，在分镜完成后用 `python3 scripts/budgets.py --check-price` 读取可比模型的公开报价。列明型号、规格、数量、币种、单价、查询时间、报价版本、预计总价和用户预算。只用该型号唯一匹配的 `480p/text_to_video` 选项。每次查看单位，即使版本号没变。
+
+- `second` 用 4 秒乘以每秒美元单价。若标有 `billing_unit=token` 且 `estimated_from_tokens=true`，说明每秒展示价由 token 换算，不能再乘 token 数。
+- `token` 用同型号、同规格示例已报告的输出 token 数乘以每百万输出 token 的美元单价，再除以一百万。
+
+估价向上保留六位小数。查询时间 `checked_at` 用本机观察时刻，距离 `refresh_at` 必须超过 45 秒。若目录另外提供观察时间，须在过去 15 分钟内。缺失、冲突、过期或单位不明时查看 `excluded_reasons`，保留原简报，继续用本地动效或已有授权素材。估价不能证明账号权限、实际结算或服务端硬限额。当前只有 Seedance 2.0 Mini 能建立单镜头报价范围，其他型号用于估价，不能擅自替换用户指定型号。
 
 | 你的要求 | 执行方式 |
 | --- | --- |

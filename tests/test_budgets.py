@@ -47,6 +47,7 @@ class TestBudget(unittest.TestCase):
                     model_name=name,
                     customer_quote=dict(
                         currency="USD",
+                        version=277,
                         available=True,
                         refresh_at=4102444800,
                         options=[dict(spec="480p/text_to_video", rate=rate)],
@@ -102,3 +103,80 @@ class TestBudget(unittest.TestCase):
         result = json.loads(self.invoke("--check-price", code=1))
         self.assertEqual(result["models"], [])
         self.assertEqual(result["excluded"], list(b.MODELS))
+        self.assertEqual(list(result["excluded_reasons"]), list(b.MODELS))
+
+    def test_mixed_units_compare_totals_including_budget_boundary(self):
+        offer = self.prices[2]["customer_quote"]
+        offer.update(billing_unit="token", estimated_from_tokens=True)
+        offer["options"][0]["rate"] = dict(
+            unit="second", input=0, output=0, amount="0.01345838984701708"
+        )
+        self.prices[1]["customer_quote"]["options"][0]["rate"] = dict(
+            unit="second", input=0, output=0, amount="0.025000000001"
+        )
+        result = json.loads(self.invoke("--check-price", "--budget-usd", "0.10"))
+        mini, fast, other = result["models"][:3]
+        self.assertEqual((mini["estimate_usd"], mini["within_budget"]), ("0.053834", True))
+        self.assertEqual((fast["estimate_usd"], fast["within_budget"]), ("0.100001", False))
+        self.assertEqual((other["option_unit"], other["estimate_usd"]), ("token", "0.116490"))
+        self.assertEqual(other["example_tokens"], 38830)
+        self.assertTrue(all(r["net_settled_usd"] is None for r in result["models"]))
+        self.assertFalse(result["submitted"])
+
+    def test_missing_wrong_or_ambiguous_exact_option(self):
+        quotes = [p["customer_quote"] for p in self.prices]
+        quotes[0]["options"] = []
+        quotes[1]["options"][0]["spec"] = "480p/image_to_video"
+        quotes[2]["options"][0]["spec"] = "720p/text_to_video"
+        quotes[3]["options"] *= 2
+        quotes[4]["options"][0]["rate"]["unit"] = "minute"
+        result = json.loads(self.invoke("--check-price", code=1))
+        self.assertEqual(result["excluded"], list(b.MODELS))
+        self.assertIn("unsupported", result["excluded_reasons"][b.MODELS[4]])
+        self.assertEqual(len(result["free_routes"]), 2)
+
+    def test_tokens_require_reported_usage_for_same_model_input_and_spec(self):
+        endpoints = [self.docs["modelProfiles"][n]["endpoints"] for n in b.MODELS]
+        samples = [e[1]["response"]["example"] for e in endpoints]
+        samples[0]["usage_status"] = "pending"
+        samples[1]["usage"]["completion_tokens"] = True
+        samples[2]["requested_media"]["ratio"] = "9:16"
+        samples[3]["model"] = b.ll.MODEL
+        endpoints[4][0]["request"]["body"]["content"][0]["type"] = "image"
+        self.assertEqual(json.loads(self.invoke("--check-price", code=1))["models"], [])
+
+    def test_expiry_margin_versions_and_zero_budget(self):
+        quotes = [p["customer_quote"] for p in self.prices]
+        quotes[0]["refresh_at"] = 2045
+        quotes[1]["refresh_at"] = 2046
+        del quotes[2]["version"]
+        quotes[3]["version"] = True
+        quotes[4]["refresh_at"] = 4102444800000
+        with patch.object(b.time, "time", return_value=2000):
+            result = json.loads(self.invoke("--check-price", "--budget-usd", "0"))
+        (valid,) = result["models"]
+        self.assertEqual(valid["model"], b.MODELS[1])
+        self.assertEqual(valid["checked_at"], result["checked_at"])
+        self.assertFalse(valid["within_budget"])
+
+    def test_nonpositive_missing_or_mixed_rates(self):
+        rates = [p["customer_quote"]["options"][0]["rate"] for p in self.prices]
+        rates[0]["output"] = 0
+        rates[1]["output"] = "NaN"
+        rates[2]["input"] = False
+        rates[3]["cache_write"] = 1
+        rates[4].update(unit="second", output=0)
+        del rates[4]["amount"]
+        self.assertEqual(json.loads(self.invoke("--check-price", code=1))["models"], [])
+
+    def test_conflicting_sources_do_not_invent_a_quote(self):
+        quotes = [p["customer_quote"] for p in self.prices]
+        quotes[0]["checked_at"] = 1
+        quotes[1]["checked_at"] = 3000
+        quotes[2]["options"][0]["currency"] = "EUR"
+        self.docs["modelProfiles"][b.MODELS[3]]["endpoints"][0]["request"]["body"]["image_url"] = "x"
+        self.prices.append(self.prices[-1])
+        with patch.object(b.time, "time", return_value=2000):
+            result = json.loads(self.invoke("--check-price", code=1))
+        self.assertEqual(result["excluded"], list(b.MODELS))
+        self.assertEqual(len(result["excluded_reasons"]), len(b.MODELS))
